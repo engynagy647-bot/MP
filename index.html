@@ -1,0 +1,3144 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>DYLBB — Design Your Own Life</title>
+
+  <style>
+
+    /* =========================================================
+       1. ROOT
+    ========================================================= */
+
+    :root {
+      --ink: #171717;
+      --cream: #F7F3EA;
+      --yellow: #F3C84B;
+      --coral: #D97863;
+      --sage: #91AD98;
+      --blue: #7E9FC5;
+      --gold: #D9A96A;
+      --white: #FFFDF8;
+      --muted: #6F716D;
+      --line: rgba(23,23,23,.12);
+      --dark: #171717;
+    }
+
+
+    /* =========================================================
+       2. RESET
+    ========================================================= */
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family:
+        Inter,
+        ui-sans-serif,
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+
+      background: var(--cream);
+      color: var(--ink);
+
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    ::-webkit-scrollbar {
+      display: none;
+    }
+
+
+    /* =========================================================
+       3. INTRO / SPLASH
+    ========================================================= */
+
+    .splash {
+      position: fixed;
+      inset: 0;
+
+      z-index: 9999;
+
+      background: var(--cream);
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      overflow: hidden;
+
+      transition:
+        background .9s ease,
+        opacity .9s ease,
+        visibility .9s ease;
+    }
+
+    /*
+      أثناء الانتقال:
+      الخلفية تختفي علشان الصفحة الجديدة
+      تظهر من الشمال في نفس الوقت.
+    */
+
+    .splash.exit {
+      background: transparent;
+      pointer-events: none;
+    }
+
+    .splash-inner {
+      width: min(560px, 90vw);
+
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+
+      position: relative;
+    }
+
+
+    /* =========================================================
+       BACKGROUND CIRCLES
+    ========================================================= */
+
+    .splash-circle {
+      position: absolute;
+
+      border-radius: 50%;
+
+      opacity: .22;
+
+      pointer-events: none;
+
+      filter: blur(1px);
+    }
+
+    .splash-circle.one {
+      width: 220px;
+      height: 220px;
+
+      background: var(--yellow);
+
+      top: -120px;
+      left: -150px;
+    }
+
+    .splash-circle.two {
+      width: 210px;
+      height: 210px;
+
+      background: var(--sage);
+
+      right: -150px;
+      bottom: -120px;
+    }
+
+
+    /* =========================================================
+       LOGO
+    ========================================================= */
+
+    .splash-logo {
+      width: 470px;
+      max-width: 90vw;
+
+      overflow: visible;
+
+      opacity: 0;
+
+      animation:
+        logoEntrance .8s cubic-bezier(.2,.8,.2,1) forwards;
+    }
+
+
+    /*
+      بعد اكتمال الرسم:
+      اللوجو كله يتحرك ناحية اليمين.
+    */
+
+    .splash.exit .splash-logo {
+      animation:
+        logoMoveRight 1.15s cubic-bezier(.65,0,.25,1) forwards;
+    }
+
+    .splash.exit .splash-name {
+      animation:
+        nameMoveRight 1.15s cubic-bezier(.65,0,.25,1) forwards;
+    }
+
+
+    /* =========================================================
+       LOGO PATHS
+    ========================================================= */
+
+    .logo-path {
+      fill: none;
+
+      stroke-width: 9;
+
+      stroke-linecap: round;
+      stroke-linejoin: round;
+
+      stroke-dasharray: 1600;
+      stroke-dashoffset: 1600;
+
+      opacity: 0;
+    }
+
+
+    /* =========================================================
+       D — GREEN
+       أوسع من النسخة القديمة
+       والحرف D في المنتصف بعيد عن السهم
+    ========================================================= */
+
+    .path-d {
+      stroke: #528265;
+
+      opacity: 1;
+
+      animation:
+        drawD 1.55s cubic-bezier(.65,0,.35,1) .45s forwards;
+    }
+
+
+    /*
+      سهم الـ D منفصل علشان يفضل واضح
+      ومش يعدي على حرف D.
+    */
+
+    .d-arrow {
+      fill: none;
+
+      stroke: #528265;
+
+      stroke-width: 9;
+
+      stroke-linecap: round;
+      stroke-linejoin: round;
+
+      stroke-dasharray: 500;
+      stroke-dashoffset: 500;
+
+      opacity: 0;
+
+      animation:
+        drawArrow 0.65s ease 1.7s forwards;
+    }
+
+    .d-arrow-head {
+      fill: #528265;
+
+      opacity: 0;
+
+      animation:
+        arrowHead .35s ease 2.15s forwards;
+    }
+
+
+    /* =========================================================
+       Y
+    ========================================================= */
+
+    .path-y {
+      stroke: #D9573D;
+
+      animation:
+        drawPath 1.15s cubic-bezier(.65,0,.35,1) 2.15s forwards;
+    }
+
+
+    /* =========================================================
+       L
+    ========================================================= */
+
+    .path-l {
+      stroke: #E3A32D;
+
+      animation:
+        drawPath 1.15s cubic-bezier(.65,0,.35,1) 2.65s forwards;
+    }
+
+
+    /* =========================================================
+       B BLUE
+    ========================================================= */
+
+    .path-b1 {
+      stroke: #5C81A6;
+
+      animation:
+        drawPath 1.15s cubic-bezier(.65,0,.35,1) 3.15s forwards;
+    }
+
+
+    /* =========================================================
+       B BROWN
+    ========================================================= */
+
+    .path-b2 {
+      stroke: #B88D54;
+
+      animation:
+        drawPath 1.15s cubic-bezier(.65,0,.35,1) 3.65s forwards;
+    }
+
+
+    /* =========================================================
+       LETTERS
+    ========================================================= */
+
+    .logo-letter {
+      font-family:
+        Inter,
+        ui-sans-serif,
+        system-ui,
+        sans-serif;
+
+      font-size: 58px;
+
+      font-weight: 700;
+
+      opacity: 0;
+
+      transform-origin: center;
+
+      animation:
+        letterAppear .55s cubic-bezier(.2,.8,.2,1) forwards;
+    }
+
+
+    /*
+      كل حرف يظهر بعد اللوب بتاعه
+    */
+
+    .letter-d {
+      fill: #376E4D;
+
+      animation-delay: 1.65s;
+    }
+
+    .letter-y {
+      fill: #D9573D;
+
+      animation-delay: 3.05s;
+    }
+
+    .letter-l {
+      fill: #E3A32D;
+
+      animation-delay: 3.55s;
+    }
+
+    .letter-b1 {
+      fill: #507BA9;
+
+      animation-delay: 4.05s;
+    }
+
+    .letter-b2 {
+      fill: #B88D54;
+
+      animation-delay: 4.55s;
+    }
+
+
+    /* =========================================================
+       LOGO NAME
+    ========================================================= */
+
+    .splash-name {
+      margin-top: 12px;
+
+      font-size: 23px;
+
+      letter-spacing: .42em;
+
+      font-weight: 650;
+
+      opacity: 0;
+
+      animation:
+        nameAppear .65s ease 5.05s forwards;
+    }
+
+    .splash-name span:nth-child(1) {
+      color: #528265;
+    }
+
+    .splash-name span:nth-child(2) {
+      color: #D9573D;
+    }
+
+    .splash-name span:nth-child(3) {
+      color: #E3A32D;
+    }
+
+    .splash-name span:nth-child(4) {
+      color: #5C81A6;
+    }
+
+    .splash-name span:nth-child(5) {
+      color: #B88D54;
+    }
+
+
+    /* =========================================================
+       INTRO ANIMATIONS
+    ========================================================= */
+
+    @keyframes logoEntrance {
+
+      from {
+        opacity: 0;
+        transform:
+          scale(.75)
+          translateY(15px);
+      }
+
+      to {
+        opacity: 1;
+        transform:
+          scale(1)
+          translateY(0);
+      }
+    }
+
+
+    @keyframes drawD {
+
+      0% {
+        stroke-dashoffset: 1600;
+      }
+
+      100% {
+        stroke-dashoffset: 0;
+      }
+    }
+
+
+    @keyframes drawPath {
+
+      0% {
+        opacity: 1;
+        stroke-dashoffset: 1600;
+      }
+
+      100% {
+        opacity: 1;
+        stroke-dashoffset: 0;
+      }
+    }
+
+
+    @keyframes drawArrow {
+
+      0% {
+        opacity: 1;
+        stroke-dashoffset: 500;
+      }
+
+      100% {
+        opacity: 1;
+        stroke-dashoffset: 0;
+      }
+    }
+
+
+    @keyframes arrowHead {
+
+      from {
+        opacity: 0;
+        transform: scale(.5);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+
+    @keyframes letterAppear {
+
+      from {
+        opacity: 0;
+        transform: scale(.65);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+
+    @keyframes nameAppear {
+
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+
+    /*
+      حركة اللوجو ناحية اليمين
+    */
+
+    @keyframes logoMoveRight {
+
+      0% {
+        transform:
+          translateX(0)
+          scale(1);
+      }
+
+      100% {
+        transform:
+          translateX(62vw)
+          scale(.78);
+      }
+    }
+
+
+    @keyframes nameMoveRight {
+
+      0% {
+        opacity: 1;
+        transform:
+          translateX(0);
+      }
+
+      100% {
+        opacity: 0;
+        transform:
+          translateX(62vw);
+      }
+    }
+
+
+    /* =========================================================
+       4. MAIN SITE
+    ========================================================= */
+
+    .site {
+
+      min-height: 100vh;
+
+      opacity: 0;
+
+      transform: translateX(-100vw);
+
+      transition:
+        transform 1.15s cubic-bezier(.65,0,.25,1),
+        opacity .8s ease;
+
+      position: relative;
+
+      z-index: 1;
+    }
+
+    /*
+      الصفحة تدخل من الشمال
+    */
+
+    .site.ready {
+      opacity: 1;
+
+      transform: translateX(0);
+    }
+
+
+    /* =========================================================
+       NAV
+    ========================================================= */
+
+    nav {
+      height: 82px;
+
+      padding: 0 6vw;
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: space-between;
+
+      border-bottom:
+        1px solid var(--line);
+
+      background:
+        rgba(247,243,234,.86);
+
+      backdrop-filter: blur(14px);
+
+      position: sticky;
+
+      top: 0;
+
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+
+      align-items: center;
+
+      gap: 13px;
+
+      font-size: 18px;
+
+      font-weight: 650;
+
+      letter-spacing: .13em;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+
+      border-radius: 50%;
+
+      background:
+        conic-gradient(
+          from 0deg,
+          var(--yellow) 0 20%,
+          var(--coral) 20% 40%,
+          var(--sage) 40% 60%,
+          var(--blue) 60% 80%,
+          var(--gold) 80% 100%
+        );
+
+      transform: rotate(18deg);
+    }
+
+    .brand-mark::after {
+      content: "";
+
+      position: absolute;
+
+      inset: 9px;
+
+      border:
+        2px solid var(--cream);
+
+      border-radius: 50%;
+    }
+
+    .nav-right {
+      display: flex;
+
+      align-items: center;
+
+      gap: 25px;
+    }
+
+    .nav-links {
+      display: flex;
+
+      gap: 30px;
+
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: var(--ink);
+
+      text-decoration: none;
+
+      font-size: 14px;
+
+      opacity: .72;
+
+      transition: .2s;
+    }
+
+    .nav-links a:hover {
+      opacity: 1;
+    }
+
+    .language-btn {
+      border:
+        1px solid var(--line);
+
+      background: transparent;
+
+      padding: 9px 15px;
+
+      border-radius: 999px;
+
+      font-size: 13px;
+
+      color: var(--ink);
+
+      transition: .2s;
+    }
+
+    .language-btn:hover {
+      background: var(--ink);
+
+      color: var(--white);
+    }
+
+    .menu-button {
+      border: 0;
+
+      background: transparent;
+
+      font-size: 26px;
+
+      display: none;
+
+      color: var(--ink);
+    }
+
+
+    /* =========================================================
+       HERO
+    ========================================================= */
+
+    .hero {
+      min-height:
+        calc(100vh - 82px);
+
+      padding:
+        8vh 6vw 7vh;
+
+      display: grid;
+
+      grid-template-columns:
+        1.15fr .85fr;
+
+      align-items: center;
+
+      gap: 7vw;
+
+      overflow: hidden;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+
+      align-items: center;
+
+      gap: 10px;
+
+      font-size: 12px;
+
+      letter-spacing: .17em;
+
+      text-transform: uppercase;
+
+      font-weight: 700;
+
+      margin-bottom: 25px;
+    }
+
+    .eyebrow span {
+      width: 28px;
+
+      height: 1px;
+
+      background: var(--ink);
+
+      display: block;
+    }
+
+    h1 {
+      font-size:
+        clamp(58px, 9vw, 122px);
+
+      line-height: .86;
+
+      letter-spacing: -.075em;
+
+      font-weight: 650;
+
+      max-width: 820px;
+    }
+
+    .dot-name {
+      display: flex;
+
+      gap: 9px;
+
+      margin:
+        27px 0 25px;
+
+      font-size: 16px;
+
+      letter-spacing: .2em;
+
+      font-weight: 600;
+    }
+
+    .dot-name .d {
+      color: var(--coral);
+    }
+
+    .dot-name .y {
+      color: var(--yellow);
+    }
+
+    .dot-name .l {
+      color: var(--sage);
+    }
+
+    .dot-name .b {
+      color: var(--blue);
+    }
+
+    .dot-name .b2 {
+      color: var(--gold);
+    }
+
+    .hero-copy {
+      max-width: 600px;
+
+      font-size: 18px;
+
+      line-height: 1.7;
+
+      color: var(--muted);
+    }
+
+
+    /* =========================================================
+       BUTTONS
+    ========================================================= */
+
+    .actions {
+      display: flex;
+
+      gap: 13px;
+
+      margin-top: 35px;
+
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border:
+        1px solid var(--ink);
+
+      border-radius: 999px;
+
+      padding:
+        14px 23px;
+
+      background: var(--ink);
+
+      color: var(--white);
+
+      transition: .2s ease;
+    }
+
+    .btn:hover {
+      transform:
+        translateY(-2px);
+    }
+
+    .btn.secondary {
+      background: transparent;
+
+      color: var(--ink);
+
+      border-color: var(--line);
+    }
+
+
+    /* =========================================================
+       FLOWER
+    ========================================================= */
+
+    .visual {
+      position: relative;
+
+      min-height: 520px;
+
+      display: grid;
+
+      place-items: center;
+    }
+
+    .flower {
+      width:
+        min(430px, 72vw);
+
+      aspect-ratio: 1;
+
+      position: relative;
+
+      filter:
+        drop-shadow(
+          0 25px 40px
+          rgba(23,23,23,.10)
+        );
+
+      animation:
+        float 5s ease-in-out infinite;
+    }
+
+    .petal {
+      position: absolute;
+
+      width: 46%;
+      height: 46%;
+
+      left: 27%;
+      top: 27%;
+
+      border-radius:
+        75% 18% 75% 18%;
+
+      transform-origin:
+        50% 100%;
+
+      opacity: .94;
+    }
+
+    .p1 {
+      background: var(--yellow);
+
+      transform:
+        rotate(0deg)
+        translateY(-15%);
+    }
+
+    .p2 {
+      background: var(--coral);
+
+      transform:
+        rotate(72deg)
+        translateY(-15%);
+    }
+
+    .p3 {
+      background: var(--sage);
+
+      transform:
+        rotate(144deg)
+        translateY(-15%);
+    }
+
+    .p4 {
+      background: var(--blue);
+
+      transform:
+        rotate(216deg)
+        translateY(-15%);
+    }
+
+    .p5 {
+      background: var(--gold);
+
+      transform:
+        rotate(288deg)
+        translateY(-15%);
+    }
+
+    .flower-core {
+      position: absolute;
+
+      width: 22%;
+      height: 22%;
+
+      left: 39%;
+      top: 39%;
+
+      border-radius: 50%;
+
+      background: var(--cream);
+
+      border:
+        9px solid var(--ink);
+
+      z-index: 10;
+    }
+
+    .orbit {
+      position: absolute;
+
+      inset: 4%;
+
+      border:
+        1px dashed
+        rgba(23,23,23,.18);
+
+      border-radius: 50%;
+
+      animation:
+        spin 28s linear infinite;
+    }
+
+
+    /* =========================================================
+       FLOATING CARDS
+    ========================================================= */
+
+    .floating-card {
+      position: absolute;
+
+      z-index: 20;
+
+      background:
+        rgba(255,253,248,.93);
+
+      border:
+        1px solid var(--line);
+
+      box-shadow:
+        0 18px 50px
+        rgba(23,23,23,.08);
+
+      backdrop-filter:
+        blur(10px);
+
+      border-radius: 20px;
+
+      padding:
+        15px 17px;
+
+      width: 175px;
+
+      pointer-events: none;
+    }
+
+    .card-one {
+      top: 18%;
+      right: 7%;
+    }
+
+    .card-two {
+      bottom: 15%;
+      left: 7%;
+    }
+
+    .card-label {
+      font-size: 9px;
+
+      text-transform: uppercase;
+
+      letter-spacing: .13em;
+
+      color: var(--muted);
+
+      margin-bottom: 7px;
+    }
+
+    .card-title {
+      font-size: 14px;
+
+      font-weight: 650;
+
+      line-height: 1.35;
+    }
+
+
+    /* =========================================================
+       PRINCIPLES
+    ========================================================= */
+
+    .principles {
+      padding:
+        90px 6vw 110px;
+
+      background: var(--ink);
+
+      color: var(--white);
+    }
+
+    .section-head {
+      display: flex;
+
+      justify-content: space-between;
+
+      align-items: end;
+
+      gap: 30px;
+
+      margin-bottom: 45px;
+    }
+
+    .section-head h2 {
+      font-size:
+        clamp(38px,5vw,68px);
+
+      letter-spacing: -.055em;
+
+      line-height: .95;
+
+      max-width: 650px;
+    }
+
+    .section-head p {
+      color:
+        rgba(255,255,255,.62);
+
+      max-width: 330px;
+
+      line-height: 1.6;
+    }
+
+    .cards {
+      display: grid;
+
+      grid-template-columns:
+        repeat(5,1fr);
+
+      border-top:
+        1px solid
+        rgba(255,255,255,.17);
+
+      border-bottom:
+        1px solid
+        rgba(255,255,255,.17);
+    }
+
+    .dna-card {
+      min-height: 230px;
+
+      padding:
+        28px 22px;
+
+      border-right:
+        1px solid
+        rgba(255,255,255,.17);
+
+      position: relative;
+    }
+
+    .dna-card:last-child {
+      border-right: 0;
+    }
+
+    .dna-letter {
+      font-size: 48px;
+
+      font-weight: 650;
+
+      line-height: 1;
+
+      margin-bottom: 35px;
+    }
+
+    .dna-card:nth-child(1)
+    .dna-letter {
+      color: var(--coral);
+    }
+
+    .dna-card:nth-child(2)
+    .dna-letter {
+      color: var(--yellow);
+    }
+
+    .dna-card:nth-child(3)
+    .dna-letter {
+      color: var(--sage);
+    }
+
+    .dna-card:nth-child(4)
+    .dna-letter {
+      color: var(--blue);
+    }
+
+    .dna-card:nth-child(5)
+    .dna-letter {
+      color: var(--gold);
+    }
+
+    .dna-card h3 {
+      font-size: 18px;
+
+      margin-bottom: 8px;
+    }
+
+    .dna-card p {
+      font-size: 13px;
+
+      line-height: 1.55;
+
+      color:
+        rgba(255,255,255,.58);
+    }
+
+
+    /* =========================================================
+       CTA
+    ========================================================= */
+
+    .cta {
+      padding:
+        100px 6vw;
+
+      background: var(--cream);
+
+      display: flex;
+
+      justify-content: center;
+
+      text-align: center;
+    }
+
+    .cta-inner {
+      max-width: 720px;
+    }
+
+    .cta h2 {
+      font-size:
+        clamp(42px,6vw,78px);
+
+      line-height: .95;
+
+      letter-spacing: -.06em;
+
+      margin-bottom: 25px;
+    }
+
+    .cta p {
+      color: var(--muted);
+
+      line-height: 1.7;
+
+      font-size: 17px;
+    }
+
+
+    /* =========================================================
+       APP SCREEN
+    ========================================================= */
+
+    .app-screen {
+      position: fixed;
+
+      inset: 0;
+
+      z-index: 500;
+
+      background: var(--cream);
+
+      opacity: 0;
+
+      visibility: hidden;
+
+      pointer-events: none;
+
+      transition:
+        opacity .45s ease,
+        visibility .45s ease;
+
+      overflow-y: auto;
+    }
+
+    .app-screen.show {
+      opacity: 1;
+
+      visibility: visible;
+
+      pointer-events: auto;
+    }
+
+    .app-header {
+      height: 76px;
+
+      padding: 0 6vw;
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: space-between;
+
+      border-bottom:
+        1px solid var(--line);
+
+      background:
+        rgba(247,243,234,.86);
+
+      backdrop-filter: blur(14px);
+
+      position: sticky;
+
+      top: 0;
+
+      z-index: 20;
+    }
+
+    .app-logo {
+      display: flex;
+
+      align-items: center;
+
+      gap: 10px;
+
+      font-weight: 700;
+
+      letter-spacing: .18em;
+    }
+
+    .app-logo-mark {
+      width: 34px;
+      height: 34px;
+
+      border-radius: 50%;
+
+      background:
+        conic-gradient(
+          var(--yellow),
+          var(--coral),
+          var(--sage),
+          var(--blue),
+          var(--gold),
+          var(--yellow)
+        );
+    }
+
+    .close-app {
+      border:
+        1px solid var(--line);
+
+      background: transparent;
+
+      border-radius: 999px;
+
+      padding:
+        9px 17px;
+    }
+
+    .app-content {
+      min-height:
+        calc(100vh - 76px);
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: center;
+
+      padding:
+        60px 6vw;
+    }
+
+    .auth-box {
+      width:
+        min(430px,100%);
+
+      background:
+        rgba(255,253,248,.82);
+
+      border:
+        1px solid var(--line);
+
+      border-radius: 28px;
+
+      padding: 35px;
+
+      box-shadow:
+        0 25px 80px
+        rgba(23,23,23,.08);
+    }
+
+    .auth-box h2 {
+      font-size: 34px;
+
+      letter-spacing: -.04em;
+
+      margin-bottom: 8px;
+    }
+
+    .auth-box > p {
+      color: var(--muted);
+
+      line-height: 1.6;
+
+      margin-bottom: 28px;
+    }
+
+    .form-group {
+      margin-bottom: 17px;
+    }
+
+    .form-group label {
+      display: block;
+
+      font-size: 13px;
+
+      font-weight: 700;
+
+      margin-bottom: 7px;
+    }
+
+    .form-control {
+      width: 100%;
+
+      padding:
+        14px 16px;
+
+      border-radius: 14px;
+
+      border:
+        1px solid
+        rgba(23,23,23,.15);
+
+      background: var(--white);
+
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: var(--blue);
+    }
+
+    .full-btn {
+      width: 100%;
+
+      margin-top: 10px;
+    }
+
+    .switch-auth {
+      display: block;
+
+      margin-top: 18px;
+
+      text-align: center;
+
+      font-size: 13px;
+
+      color: var(--coral);
+
+      cursor: pointer;
+
+      font-weight: 650;
+    }
+
+
+    /* =========================================================
+       WELCOME
+    ========================================================= */
+
+    .welcome-screen {
+      position: fixed;
+
+      inset: 0;
+
+      z-index: 800;
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: center;
+
+      padding: 35px;
+
+      background: var(--cream);
+
+      opacity: 0;
+
+      visibility: hidden;
+
+      pointer-events: none;
+
+      transition:
+        opacity .45s ease,
+        visibility .45s ease;
+    }
+
+    .welcome-screen.show {
+      opacity: 1;
+
+      visibility: visible;
+
+      pointer-events: auto;
+    }
+
+    .welcome-screen::before,
+    .welcome-screen::after {
+      content: "";
+
+      position: absolute;
+
+      border-radius: 50%;
+
+      opacity: .65;
+    }
+
+    .welcome-screen::before {
+      width: 280px;
+      height: 280px;
+
+      background: var(--yellow);
+
+      top: -110px;
+      left: -90px;
+    }
+
+    .welcome-screen::after {
+      width: 260px;
+      height: 260px;
+
+      background: var(--sage);
+
+      right: -100px;
+      bottom: -100px;
+    }
+
+    .welcome-inner {
+      width:
+        min(900px,100%);
+
+      position: relative;
+
+      text-align: center;
+
+      padding:
+        55px 30px;
+
+      border:
+        1px solid var(--line);
+
+      border-radius: 34px;
+
+      background:
+        rgba(255,253,248,.75);
+
+      backdrop-filter: blur(16px);
+
+      box-shadow:
+        0 30px 90px
+        rgba(23,23,23,.10);
+    }
+
+    .welcome-mark {
+      width: 62px;
+      height: 62px;
+
+      margin:
+        0 auto 30px;
+
+      border-radius: 50%;
+
+      background:
+        conic-gradient(
+          var(--yellow),
+          var(--coral),
+          var(--sage),
+          var(--blue),
+          var(--gold),
+          var(--yellow)
+        );
+    }
+
+    .welcome-kicker {
+      font-size: 11px;
+
+      letter-spacing: .22em;
+
+      text-transform: uppercase;
+
+      font-weight: 700;
+
+      margin-bottom: 22px;
+
+      color: var(--muted);
+    }
+
+    .welcome-text {
+      font-size:
+        clamp(27px,4vw,48px);
+
+      line-height: 1.22;
+
+      letter-spacing: -.035em;
+
+      font-weight: 500;
+
+      max-width: 780px;
+
+      margin: 0 auto;
+    }
+
+    .welcome-text .accent {
+      color: var(--coral);
+
+      font-weight: 650;
+    }
+
+    .welcome-sub {
+      margin:
+        25px auto 0;
+
+      color: var(--muted);
+
+      font-size: 15px;
+
+      line-height: 1.7;
+
+      max-width: 530px;
+    }
+
+    .welcome-close {
+      margin-top: 32px;
+
+      border:
+        1px solid var(--ink);
+
+      background: var(--ink);
+
+      color: var(--white);
+
+      border-radius: 999px;
+
+      padding:
+        13px 24px;
+    }
+
+
+    /* =========================================================
+       GENERAL ANIMATIONS
+    ========================================================= */
+
+    @keyframes float {
+
+      0%,100% {
+        transform:
+          translateY(0)
+          rotate(-2deg);
+      }
+
+      50% {
+        transform:
+          translateY(-14px)
+          rotate(2deg);
+      }
+    }
+
+    @keyframes spin {
+
+      to {
+        transform:
+          rotate(360deg);
+      }
+    }
+
+
+    /* =========================================================
+       MOBILE
+    ========================================================= */
+
+    @media(max-width:900px) {
+
+      .hero {
+        grid-template-columns: 1fr;
+
+        padding-top: 70px;
+      }
+
+      .visual {
+        min-height: 440px;
+      }
+
+      .cards {
+        grid-template-columns:
+          1fr 1fr;
+      }
+
+      .dna-card:nth-child(2) {
+        border-right: 0;
+      }
+
+      .dna-card:nth-child(3),
+      .dna-card:nth-child(4),
+      .dna-card:nth-child(5) {
+        border-top:
+          1px solid
+          rgba(255,255,255,.17);
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .menu-button {
+        display: block;
+      }
+
+      /*
+        على الموبايل نقلل حركة اللوجو
+        علشان ما يختفيش بسرعة.
+      */
+
+      @keyframes logoMoveRight {
+
+        0% {
+          transform:
+            translateX(0)
+            scale(1);
+        }
+
+        100% {
+          transform:
+            translateX(45vw)
+            scale(.72);
+        }
+      }
+
+      @keyframes nameMoveRight {
+
+        0% {
+          opacity: 1;
+          transform:
+            translateX(0);
+        }
+
+        100% {
+          opacity: 0;
+          transform:
+            translateX(45vw);
+        }
+      }
+    }
+
+
+    @media(max-width:600px) {
+
+      nav {
+        padding: 0 5vw;
+      }
+
+      .nav-right {
+        gap: 10px;
+      }
+
+      .language-btn {
+        padding:
+          8px 11px;
+      }
+
+      .hero {
+        padding:
+          55px 5vw;
+      }
+
+      .visual {
+        min-height: 390px;
+      }
+
+      .flower {
+        width:
+          min(390px,94vw);
+      }
+
+      .floating-card {
+        width: 145px;
+
+        padding:
+          12px 13px;
+
+        transform: scale(.9);
+      }
+
+      .card-one {
+        top: 16%;
+        right: -1%;
+      }
+
+      .card-two {
+        bottom: 12%;
+        left: -1%;
+      }
+
+      .cards {
+        grid-template-columns: 1fr;
+      }
+
+      .dna-card {
+        border-right: 0 !important;
+
+        border-top:
+          1px solid
+          rgba(255,255,255,.17);
+      }
+
+      .dna-card:first-child {
+        border-top: 0;
+      }
+
+      .welcome-screen {
+        padding: 18px;
+      }
+
+      .welcome-inner {
+        padding:
+          38px 20px;
+      }
+
+      .welcome-text {
+        font-size: 27px;
+      }
+
+      .auth-box {
+        padding:
+          25px 20px;
+      }
+
+      .splash-logo {
+        width: 350px;
+      }
+
+      .splash-name {
+        font-size: 18px;
+      }
+    }
+
+
+    /* =========================================================
+       RTL
+    ========================================================= */
+
+    [dir="rtl"] .hero-copy,
+    [dir="rtl"] .section-head p {
+      text-align: right;
+    }
+
+    [dir="rtl"] .hero {
+      direction: rtl;
+    }
+
+  </style>
+</head>
+
+
+<body>
+
+
+  <!-- =========================================================
+       INTRO
+  ========================================================= -->
+
+  <div class="splash" id="splash">
+
+    <div class="splash-circle one"></div>
+    <div class="splash-circle two"></div>
+
+
+    <div class="splash-inner">
+
+
+      <!-- =====================================================
+           DYLBB SVG LOGO
+      ====================================================== -->
+
+      <svg
+        class="splash-logo"
+        viewBox="0 0 600 600"
+        aria-label="DYLBB Logo"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+
+
+        <!-- ===================================================
+             D — GREEN LOOP
+             أكبر وأوسع
+        ==================================================== -->
+
+        <path
+          class="logo-path path-d"
+          d="
+            M300 42
+
+            C400 42
+            475 110
+            475 205
+
+            C475 295
+            415 355
+            325 355
+
+            C245 355
+            185 315
+            175 255
+
+            C165 195
+            205 140
+            265 125
+
+            C325 110
+            385 135
+            405 190
+
+            C418 225
+            405 255
+            375 278
+          "
+        />
+
+
+        <!-- ===================================================
+             D ARROW
+             منفصل عن الحرف
+        ==================================================== -->
+
+        <path
+          class="d-arrow"
+          d="
+            M375 278
+            C345 300
+            315 315
+            278 328
+          "
+        />
+
+        <path
+          class="d-arrow-head"
+          d="
+            M278 328
+            L303 320
+            L292 345
+            Z
+          "
+        />
+
+
+        <!-- ===================================================
+             Y — RED
+        ==================================================== -->
+
+        <path
+          class="logo-path path-y"
+          d="
+            M360 215
+
+            C420 155
+            505 155
+            540 215
+
+            C575 275
+            545 345
+            485 365
+
+            C425 385
+            360 355
+            340 305
+
+            C325 270
+            335 240
+            360 215
+          "
+        />
+
+
+        <!-- ===================================================
+             L — ORANGE
+        ==================================================== -->
+
+        <path
+          class="logo-path path-l"
+          d="
+            M355 315
+
+            C420 320
+            465 375
+            455 435
+
+            C445 500
+            375 535
+            310 505
+
+            C260 482
+            245 425
+            275 382
+
+            C295 350
+            325 325
+            355 315
+          "
+        />
+
+
+        <!-- ===================================================
+             B — BLUE
+        ==================================================== -->
+
+        <path
+          class="logo-path path-b1"
+          d="
+            M270 382
+
+            C235 335
+            170 320
+            120 355
+
+            C75 390
+            75 460
+            120 490
+
+            C170 525
+            245 505
+            275 460
+
+            C295 430
+            295 405
+            270 382
+          "
+        />
+
+
+        <!-- ===================================================
+             B — BROWN
+        ==================================================== -->
+
+        <path
+          class="logo-path path-b2"
+          d="
+            M220 270
+
+            C175 315
+            105 300
+            75 250
+
+            C45 200
+            65 135
+            115 108
+
+            C170 80
+            235 110
+            255 160
+
+            C270 205
+            255 240
+            220 270
+          "
+        />
+
+
+        <!-- ===================================================
+             LETTER D
+             في منتصف المساحة الخضراء
+        ==================================================== -->
+
+        <text
+          class="logo-letter letter-d"
+          x="325"
+          y="205"
+          text-anchor="middle"
+        >
+          D
+        </text>
+
+
+        <!-- ===================================================
+             Y
+        ==================================================== -->
+
+        <text
+          class="logo-letter letter-y"
+          x="465"
+          y="275"
+          text-anchor="middle"
+        >
+          Y
+        </text>
+
+
+        <!-- ===================================================
+             L
+        ==================================================== -->
+
+        <text
+          class="logo-letter letter-l"
+          x="370"
+          y="445"
+          text-anchor="middle"
+        >
+          L
+        </text>
+
+
+        <!-- ===================================================
+             B BLUE
+        ==================================================== -->
+
+        <text
+          class="logo-letter letter-b1"
+          x="175"
+          y="440"
+          text-anchor="middle"
+        >
+          B
+        </text>
+
+
+        <!-- ===================================================
+             B BROWN
+        ==================================================== -->
+
+        <text
+          class="logo-letter letter-b2"
+          x="150"
+          y="215"
+          text-anchor="middle"
+        >
+          B
+        </text>
+
+      </svg>
+
+
+      <!-- =====================================================
+           DYLBB NAME
+      ====================================================== -->
+
+      <div class="splash-name">
+
+        <span>D</span> ·
+        <span>Y</span> ·
+        <span>L</span> ·
+        <span>B</span> ·
+        <span>B</span>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- =========================================================
+       MAIN WEBSITE
+  ========================================================= -->
+
+  <div class="site" id="site">
+
+
+    <!-- =======================================================
+         NAVIGATION
+    ======================================================== -->
+
+    <nav>
+
+      <div class="brand">
+
+        <div class="brand-mark"></div>
+
+        DYLBB
+
+      </div>
+
+
+      <div class="nav-right">
+
+        <div class="nav-links">
+
+          <a href="#idea">
+            The idea
+          </a>
+
+          <a href="#dna">
+            DNA
+          </a>
+
+          <a href="#start">
+            Start
+          </a>
+
+        </div>
+
+
+        <button
+          class="language-btn"
+          onclick="toggleLanguage()"
+          id="languageBtn"
+        >
+          🌐 العربية
+        </button>
+
+
+        <button
+          class="menu-button"
+          onclick="openApp('menu')"
+        >
+          ☰
+        </button>
+
+      </div>
+
+    </nav>
+
+
+
+    <!-- =======================================================
+         HERO
+    ======================================================== -->
+
+    <main>
+
+      <section
+        class="hero"
+        id="start"
+      >
+
+        <div>
+
+          <div class="eyebrow">
+
+            <span></span>
+
+            YOUR LIFE, YOUR WAY
+
+          </div>
+
+
+          <h1>
+            There is no right order.
+          </h1>
+
+
+          <div class="dot-name">
+
+            <span class="d">D</span>
+
+            <span>·</span>
+
+            <span class="y">Y</span>
+
+            <span>·</span>
+
+            <span class="l">L</span>
+
+            <span>·</span>
+
+            <span class="b">B</span>
+
+            <span>·</span>
+
+            <span class="b2">B</span>
+
+          </div>
+
+
+          <p class="hero-copy">
+
+            DYLBB is a space to understand where you are,
+            design where you want to go, and build a life
+            that feels truly yours — your way, at your pace.
+
+          </p>
+
+
+          <div class="actions">
+
+            <button
+              class="btn"
+              onclick="startDNA()"
+            >
+              Start →
+            </button>
+
+
+            <button
+              class="btn secondary"
+              onclick="scrollToSection('idea')"
+            >
+              Explore the idea
+            </button>
+
+          </div>
+
+        </div>
+
+
+
+        <!-- ===================================================
+             FLOWER
+        ==================================================== -->
+
+        <div
+          class="visual"
+          aria-label="DYLBB flower"
+        >
+
+          <div class="orbit"></div>
+
+
+          <div class="flower">
+
+            <div class="petal p1"></div>
+
+            <div class="petal p2"></div>
+
+            <div class="petal p3"></div>
+
+            <div class="petal p4"></div>
+
+            <div class="petal p5"></div>
+
+
+            <div class="flower-core"></div>
+
+
+            <div class="floating-card card-one">
+
+              <div class="card-label">
+                Today
+              </div>
+
+              <div class="card-title">
+                Start from wherever you are.
+              </div>
+
+            </div>
+
+
+            <div class="floating-card card-two">
+
+              <div class="card-label">
+                DYLBB principle
+              </div>
+
+              <div class="card-title">
+                Every path can lead somewhere.
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+
+
+      <!-- =======================================================
+           IDEA / DNA
+      ======================================================== -->
+
+      <section
+        class="principles"
+        id="idea"
+      >
+
+        <div class="section-head">
+
+          <h2>
+            Five ideas.<br>
+            One life. No fixed order.
+          </h2>
+
+
+          <p>
+            The letters don't have to follow a sequence.
+            They connect, overlap, and change as you do.
+          </p>
+
+        </div>
+
+
+        <div
+          class="cards"
+          id="dna"
+        >
+
+
+          <article class="dna-card">
+
+            <div class="dna-letter">
+              D
+            </div>
+
+            <h3>
+              Design
+            </h3>
+
+            <p>
+              Imagine the life you want to create.
+            </p>
+
+          </article>
+
+
+          <article class="dna-card">
+
+            <div class="dna-letter">
+              Y
+            </div>
+
+            <h3>
+              You
+            </h3>
+
+            <p>
+              Understand who you are right now.
+            </p>
+
+          </article>
+
+
+          <article class="dna-card">
+
+            <div class="dna-letter">
+              L
+            </div>
+
+            <h3>
+              Life
+            </h3>
+
+            <p>
+              Make space for people, meaning and moments.
+            </p>
+
+          </article>
+
+
+          <article class="dna-card">
+
+            <div class="dna-letter">
+              B
+            </div>
+
+            <h3>
+              Build
+            </h3>
+
+            <p>
+              Turn intentions into small, real actions.
+            </p>
+
+          </article>
+
+
+          <article class="dna-card">
+
+            <div class="dna-letter">
+              B
+            </div>
+
+            <h3>
+              Become
+            </h3>
+
+            <p>
+              Grow into the person you choose to be.
+            </p>
+
+          </article>
+
+        </div>
+
+      </section>
+
+
+
+      <!-- =======================================================
+           CTA
+      ======================================================== -->
+
+      <section class="cta">
+
+        <div class="cta-inner">
+
+          <h2>
+            Start where you are.
+          </h2>
+
+
+          <p>
+            Your next step doesn't have to look like anyone else's.
+            DYLBB starts with understanding you.
+          </p>
+
+
+          <div
+            class="actions"
+            style="justify-content:center"
+          >
+
+            <button
+              class="btn"
+              onclick="startDNA()"
+            >
+              Begin your DNA →
+            </button>
+
+          </div>
+
+        </div>
+
+      </section>
+
+    </main>
+
+  </div>
+
+
+
+  <!-- =========================================================
+       WELCOME SCREEN
+  ========================================================= -->
+
+  <div
+    class="welcome-screen"
+    id="welcomeScreen"
+  >
+
+    <div class="welcome-inner">
+
+      <div class="welcome-mark"></div>
+
+
+      <div class="welcome-kicker">
+        A little note before we begin
+      </div>
+
+
+      <p class="welcome-text">
+
+        أنت مش بتكلم
+        <span class="accent">
+          جماد
+        </span>
+        ولا AI،
+        أنت بتكلم شخص فكر يعمل الفكرة دي
+        علشان هو مكانك...
+
+        <br>
+
+        حس بيك،
+        وحس بمشاعر كتير وفاهمها.
+
+        <br><br>
+
+        أتمنالك حياة سعيدة في رحلة كبيرة ممتعة 🫶🏻
+
+      </p>
+
+
+      <p class="welcome-sub">
+
+        خُد وقتك.
+        مفيش إجابة صح أو غلط هنا —
+        إحنا بس عايزين نفهمك.
+
+      </p>
+
+
+      <button
+        class="welcome-close"
+        onclick="closeWelcome()"
+      >
+        I'm ready →
+      </button>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- =========================================================
+       APP / LOGIN
+  ========================================================= -->
+
+  <div
+    class="app-screen"
+    id="appScreen"
+  >
+
+    <div class="app-header">
+
+      <div class="app-logo">
+
+        <div class="app-logo-mark"></div>
+
+        D · Y · L · B · B
+
+      </div>
+
+
+      <button
+        class="close-app"
+        onclick="closeApp()"
+      >
+        ✕
+      </button>
+
+    </div>
+
+
+    <div class="app-content">
+
+      <div
+        class="auth-box"
+        id="authBox"
+      >
+
+        <h2 id="authTitle">
+          Welcome Back
+        </h2>
+
+
+        <p id="authSubtitle">
+          Sign in to continue your journey.
+        </p>
+
+
+        <form
+          id="authForm"
+          onsubmit="handleAuth(event)"
+        >
+
+          <div
+            class="form-group"
+            id="nameGroup"
+            style="display:none"
+          >
+
+            <label>
+              Full Name
+            </label>
+
+            <input
+              class="form-control"
+              type="text"
+              placeholder="Your name"
+            >
+
+          </div>
+
+
+          <div class="form-group">
+
+            <label>
+              Email Address
+            </label>
+
+            <input
+              class="form-control"
+              type="email"
+              placeholder="name@example.com"
+              required
+            >
+
+          </div>
+
+
+          <div class="form-group">
+
+            <label>
+              Password
+            </label>
+
+            <input
+              class="form-control"
+              type="password"
+              placeholder="••••••••"
+              required
+            >
+
+          </div>
+
+
+          <button
+            class="btn full-btn"
+            type="submit"
+            id="authButton"
+          >
+            Sign In →
+          </button>
+
+        </form>
+
+
+        <span
+          class="switch-auth"
+          onclick="toggleAuthMode()"
+          id="switchAuth"
+        >
+          Don't have an account? Create one
+        </span>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- =========================================================
+       JAVASCRIPT
+  ========================================================= -->
+
+  <script>
+
+
+    /* =========================================================
+       INTRO
+    ========================================================= */
+
+    window.addEventListener("load", function () {
+
+      /*
+        نستنى لحد ما كل أجزاء اللوجو
+        تظهر وتترسم واحدة وراء التانية.
+      */
+
+      setTimeout(function () {
+
+        const splash =
+          document.getElementById("splash");
+
+        const site =
+          document.getElementById("site");
+
+
+        /*
+          الصفحة تدخل من الشمال
+        */
+
+        site.classList.add("ready");
+
+
+        /*
+          اللوجو يتحرك ناحية اليمين
+        */
+
+        splash.classList.add("exit");
+
+
+        /*
+          بعد انتهاء الانتقال
+          نخفي الـ splash نهائيًا.
+        */
+
+        setTimeout(function () {
+
+          splash.style.opacity = "0";
+          splash.style.visibility = "hidden";
+
+        }, 1200);
+
+      }, 6200);
+
+    });
+
+
+
+    /* =========================================================
+       SCROLL
+    ========================================================= */
+
+    function scrollToSection(id) {
+
+      const section =
+        document.getElementById(id);
+
+      if (section) {
+
+        section.scrollIntoView({
+          behavior: "smooth"
+        });
+
+      }
+
+    }
+
+
+
+    /* =========================================================
+       START DNA
+    ========================================================= */
+
+    function startDNA() {
+
+      document
+        .getElementById("welcomeScreen")
+        .classList.add("show");
+
+    }
+
+
+
+    /* =========================================================
+       CLOSE WELCOME
+    ========================================================= */
+
+    function closeWelcome() {
+
+      document
+        .getElementById("welcomeScreen")
+        .classList.remove("show");
+
+
+      setTimeout(function () {
+
+        openApp("login");
+
+      }, 250);
+
+    }
+
+
+
+    /* =========================================================
+       OPEN APP
+    ========================================================= */
+
+    function openApp(type) {
+
+      document
+        .getElementById("appScreen")
+        .classList.add("show");
+
+    }
+
+
+
+    /* =========================================================
+       CLOSE APP
+    ========================================================= */
+
+    function closeApp() {
+
+      document
+        .getElementById("appScreen")
+        .classList.remove("show");
+
+    }
+
+
+
+    /* =========================================================
+       LOGIN / SIGNUP
+    ========================================================= */
+
+    let isSignup = false;
+
+
+    function toggleAuthMode() {
+
+      isSignup = !isSignup;
+
+
+      const nameGroup =
+        document.getElementById("nameGroup");
+
+      const title =
+        document.getElementById("authTitle");
+
+      const subtitle =
+        document.getElementById("authSubtitle");
+
+      const button =
+        document.getElementById("authButton");
+
+      const switchText =
+        document.getElementById("switchAuth");
+
+
+      if (isSignup) {
+
+        nameGroup.style.display = "block";
+
+        title.innerText =
+          "Create Account";
+
+        subtitle.innerText =
+          "Create your account and start your journey.";
+
+        button.innerText =
+          "Create Account →";
+
+        switchText.innerText =
+          "Already have an account? Sign in";
+
+      } else {
+
+        nameGroup.style.display = "none";
+
+        title.innerText =
+          "Welcome Back";
+
+        subtitle.innerText =
+          "Sign in to continue your journey.";
+
+        button.innerText =
+          "Sign In →";
+
+        switchText.innerText =
+          "Don't have an account? Create one";
+
+      }
+
+    }
+
+
+
+    /* =========================================================
+       FORM
+    ========================================================= */
+
+    function handleAuth(event) {
+
+      event.preventDefault();
+
+
+      const authBox =
+        document.getElementById("authBox");
+
+
+      if (isSignup) {
+
+        authBox.innerHTML = `
+
+          <div style="
+            text-align:center;
+            padding:20px 0;
+          ">
+
+            <div style="
+              width:70px;
+              height:70px;
+              margin:0 auto 20px;
+              border-radius:50%;
+              background:
+              conic-gradient(
+                var(--yellow),
+                var(--coral),
+                var(--sage),
+                var(--blue),
+                var(--gold)
+              );
+              display:grid;
+              place-items:center;
+              font-size:30px;
+            ">
+              ✓
+            </div>
+
+            <h2>
+              You're in.
+            </h2>
+
+            <p style="margin-top:10px">
+              Your DYLBB journey is ready to begin.
+            </p>
+
+            <button
+              class="btn"
+              onclick="showDNA()"
+            >
+              Discover My DNA →
+            </button>
+
+          </div>
+
+        `;
+
+      } else {
+
+        showDNA();
+
+      }
+
+    }
+
+
+
+    /* =========================================================
+       DNA RESULT
+    ========================================================= */
+
+    function showDNA() {
+
+      const authBox =
+        document.getElementById("authBox");
+
+
+      authBox.innerHTML = `
+
+        <div style="text-align:center">
+
+          <div style="
+            font-size:12px;
+            letter-spacing:.2em;
+            text-transform:uppercase;
+            color:var(--muted);
+            margin-bottom:15px;
+          ">
+            Your journey starts here
+          </div>
+
+          <h2>
+            Your DYLBB DNA
+          </h2>
+
+          <p style="margin-top:15px">
+            This is where your personalized
+            DYLBB experience will begin.
+          </p>
+
+          <button
+            class="btn"
+            onclick="closeApp()"
+          >
+            Continue →
+          </button>
+
+        </div>
+
+      `;
+
+    }
+
+
+
+    /* =========================================================
+       LANGUAGE
+    ========================================================= */
+
+    let arabic = false;
+
+
+    function toggleLanguage() {
+
+      arabic = !arabic;
+
+
+      document.documentElement.dir =
+        arabic ? "rtl" : "ltr";
+
+
+      document.documentElement.lang =
+        arabic ? "ar" : "en";
+
+
+      document.getElementById(
+        "languageBtn"
+      ).innerText =
+        arabic
+          ? "🌐 English"
+          : "🌐 العربية";
+
+
+      if (arabic) {
+
+        document.querySelector(".eyebrow")
+          .innerHTML =
+          "<span></span> حياتك، بطريقتك";
+
+
+        document.querySelector(".hero h1")
+          .innerText =
+          "مفيش ترتيب صح.";
+
+
+        document.querySelector(".hero-copy")
+          .innerText =
+          "DYLBB مساحة تساعدك تفهم أنت فين، وتحدد أنت عايز تروح فين، وتبني حياة شبهك فعلًا — بطريقتك وعلى سرعتك.";
+
+
+        document.querySelector(
+          ".card-one .card-label"
+        ).innerText =
+          "النهارده";
+
+
+        document.querySelector(
+          ".card-one .card-title"
+        ).innerText =
+          "ابدأ من المكان اللي أنت فيه.";
+
+
+        document.querySelector(
+          ".card-two .card-label"
+        ).innerText =
+          "مبدأ DYLBB";
+
+
+        document.querySelector(
+          ".card-two .card-title"
+        ).innerText =
+          "كل طريق ممكن يوصلك لمكان.";
+
+      } else {
+
+        document.querySelector(".eyebrow")
+          .innerHTML =
+          "<span></span> YOUR LIFE, YOUR WAY";
+
+
+        document.querySelector(".hero h1")
+          .innerText =
+          "There is no right order.";
+
+
+        document.querySelector(".hero-copy")
+          .innerText =
+          "DYLBB is a space to understand where you are, design where you want to go, and build a life that feels truly yours — your way, at your pace.";
+
+
+        document.querySelector(
+          ".card-one .card-label"
+        ).innerText =
+          "Today";
+
+
+        document.querySelector(
+          ".card-one .card-title"
+        ).innerText =
+          "Start from wherever you are.";
+
+
+        document.querySelector(
+          ".card-two .card-label"
+        ).innerText =
+          "DYLBB principle";
+
+
+        document.querySelector(
+          ".card-two .card-title"
+        ).innerText =
+          "Every path can lead somewhere.";
+
+      }
+
+    }
+
+  </script>
+
+</body>
+
+</html>
